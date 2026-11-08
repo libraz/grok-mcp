@@ -55,17 +55,17 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "mime-types": "^3.0.2",
-    "openai": "^7.45.1",
+    "openai": "^7.53.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.3",
+    "@biomejs/biome": "^2.6.6",
     "@types/mime-types": "^3.0.1",
-    "@types/node": "^26.6.5",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.0",
     "npm-check-updates": "^23.1.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
   }
 }
