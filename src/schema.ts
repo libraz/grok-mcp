@@ -88,8 +88,7 @@ export const grokGenerateImageInputSchema = {
     .describe(
       'Image generation model. One of: grok-imagine-image ($0.02/img), ' +
         'grok-imagine-image-2.0 ($0.04-$0.08/img by resolution and quality), ' +
-        'grok-imagine-image-quality ($0.05-$0.07/img; retired on 2026-11-02, after which ' +
-        'xAI serves it with grok-imagine-image-2.0 at low quality). ' +
+        'grok-imagine-image-quality (retired; xAI serves it as grok-imagine-image-2.0 at low quality). ' +
         'Defaults to grok-imagine-image-2.0.',
     ),
   n: z.number().int().min(1).max(10).optional().describe('Number of images (1-10). Defaults to 1.'),

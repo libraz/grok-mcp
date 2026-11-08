@@ -64,7 +64,7 @@ export type ModelPricing =
   | ({ kind: 'video-gen' } & VideoGenPricing);
 
 /** ISO date on which the embedded pricing table was last reconciled with xAI docs. */
-export const PRICING_LAST_VERIFIED = '2026-10-28';
+export const PRICING_LAST_VERIFIED = '2026-11-09';
 
 /**
  * Prompt size, in tokens, at which xAI switches a request to long-context rates.
@@ -126,10 +126,11 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     perImage: { '1k': 0.04, '2k': 0.06 },
     perImageMedium: { '1k': 0.06, '2k': 0.08 },
   },
+  // Retired: xAI serves it with grok-imagine-image-2.0 at low quality, whatever was asked.
   'grok-imagine-image-quality': {
     kind: 'image-gen',
     perInputImage: 0.01,
-    perImage: { '1k': 0.05, '2k': 0.07 },
+    perImage: { '1k': 0.04, '2k': 0.06 },
   },
   'grok-imagine-video': {
     kind: 'video-gen',
@@ -147,6 +148,57 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     perSecond: { '480p': 0.02, '720p': 0.03, '1080p': 0.14 },
   },
 };
+
+/**
+ * Alternate IDs xAI accepts for a priced model, as listed by its `/v1/*-models` endpoints.
+ * A request under an alias bills at the canonical model's rates.
+ */
+export const MODEL_ALIASES: Record<string, string> = {
+  'grok-4.7-latest': 'grok-4.7',
+  'grok-4.6-latest': 'grok-4.6',
+  'grok-4.5-latest': 'grok-4.5',
+  'grok-build-latest': 'grok-4.5',
+  'grok-4.3-latest': 'grok-4.3',
+  'grok-4.20': 'grok-4.20-0309-reasoning',
+  'grok-4.20-0309': 'grok-4.20-0309-reasoning',
+  'grok-4.20-reasoning': 'grok-4.20-0309-reasoning',
+  'grok-4.20-reasoning-latest': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta-0309': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta-0309-reasoning': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta-latest': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta-latest-reasoning': 'grok-4.20-0309-reasoning',
+  'grok-4.20-beta-reasoning': 'grok-4.20-0309-reasoning',
+  'grok-4.20-experimental-beta-0304': 'grok-4.20-0309-reasoning',
+  'grok-4.20-experimental-beta-0304-reasoning': 'grok-4.20-0309-reasoning',
+  'grok-4.20-experimental-beta-latest': 'grok-4.20-0309-reasoning',
+  'grok-4.20-experimental-beta-reasoning-latest': 'grok-4.20-0309-reasoning',
+  'grok-4.20-reasoning-gv2': 'grok-4.20-0309-reasoning',
+  'grok-4.20-non-reasoning': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-non-reasoning-latest': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-beta-non-reasoning': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-beta-0309-non-reasoning': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-beta-latest-non-reasoning': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-experimental-beta-0304-non-reasoning': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-experimental-beta-non-reasoning-latest': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-non-reasoning-gv2': 'grok-4.20-0309-non-reasoning',
+  'grok-4.20-multi-agent': 'grok-4.20-multi-agent-0309',
+  'grok-4.20-multi-agent-latest': 'grok-4.20-multi-agent-0309',
+  'grok-4.20-multi-agent-beta-latest': 'grok-4.20-multi-agent-0309',
+  'grok-4.20-multi-agent-beta-0309': 'grok-4.20-multi-agent-0309',
+  'grok-4.20-multi-agent-experimental-beta-0304': 'grok-4.20-multi-agent-0309',
+  'grok-4.20-multi-agent-experimental-beta-latest': 'grok-4.20-multi-agent-0309',
+  'grok-code-fast': 'grok-build-0.1',
+  'grok-code-fast-1': 'grok-build-0.1',
+  'grok-code-fast-1-0825': 'grok-build-0.1',
+  'grok-imagine-image-2026-03-02': 'grok-imagine-image',
+  'grok-imagine-video-1.5-preview': 'grok-imagine-video-1.5',
+  'grok-imagine-video-1.5-2026-05-30': 'grok-imagine-video-1.5',
+};
+
+/** Looks up `key` on the table itself, so inherited names like `constructor` miss. */
+const ownEntry = <T>(table: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(table, key) ? table[key] : undefined;
 
 /** Input to {@link estimateCost}. Only the fields relevant to the model's kind are used. */
 export type EstimateInput = {
@@ -211,10 +263,14 @@ const round = (n: number, digits = 6): number => {
  * docs.x.ai" note in every case — the table is a snapshot and may drift.
  */
 export const estimateCost = (input: EstimateInput): EstimateResult => {
-  const pricing = MODEL_PRICING[input.model];
+  const canonical = ownEntry(MODEL_ALIASES, input.model) ?? input.model;
+  const pricing = ownEntry(MODEL_PRICING, canonical);
   const notes: string[] = [
     `Pricing snapshot last verified ${PRICING_LAST_VERIFIED}. Verify current rates at https://docs.x.ai/developers/models before relying on this estimate.`,
   ];
+  if (pricing && canonical !== input.model) {
+    notes.push(`${input.model} is an alias of ${canonical}; priced at its rates.`);
+  }
 
   if (!pricing) {
     return {

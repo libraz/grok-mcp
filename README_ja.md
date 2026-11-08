@@ -143,7 +143,7 @@ env = { XAI_DEFAULT_MODEL = "grok-4.7" }
 ```jsonc
 {
   "prompt": "A collage of London landmarks in a stenciled street-art style",
-  "model": "grok-imagine-image-2.0",   // 任意、image / image-2.0 / image-quality、既定は grok-imagine-image-2.0
+  "model": "grok-imagine-image-2.0",   // 任意、image / image-2.0、既定は grok-imagine-image-2.0
   "n": 1,                               // 任意、1-10、既定は 1
   "aspect_ratio": "16:9",               // 任意、既定は "auto"（モデルに委ねる）
   "resolution": "2k",                   // 任意、1k / 2k、既定は 1k
@@ -152,7 +152,7 @@ env = { XAI_DEFAULT_MODEL = "grok-4.7" }
 }
 ```
 
-返却は xAI-hosted の署名付き URL。必要なら速やかにダウンロードすること。ソース画像はファイルパス・URL・data URI のいずれも可（jpg/jpeg・png・webp）で、プロンプト中では渡した順に `<IMAGE_0>`・`<IMAGE_1>` … として参照する。編集時はソース画像 1 枚ごとにモデルの入力画像単価が課金される。また編集時の出力アスペクト比は、`aspect_ratio` を明示しない限り 1 枚目のソース画像に従う。`grok-imagine-image-quality` は 2026-11-02 に退役し、以降このモデル宛てのリクエストは xAI 側で `grok-imagine-image-2.0` の low quality として処理される。
+返却は xAI-hosted の署名付き URL。必要なら速やかにダウンロードすること。ソース画像はファイルパス・URL・data URI のいずれも可（jpg/jpeg・png・webp）で、プロンプト中では渡した順に `<IMAGE_0>`・`<IMAGE_1>` … として参照する。編集時はソース画像 1 枚ごとにモデルの入力画像単価が課金される。また編集時の出力アスペクト比は、`aspect_ratio` を明示しない限り 1 枚目のソース画像に従う。`grok-imagine-image-quality` は 2026-11-02 に退役済みで、このモデル宛てのリクエストは xAI 側で `grok-imagine-image-2.0` の low quality として処理・課金される。
 
 ### `grok_imagine_video`
 

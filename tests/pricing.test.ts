@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateCost, MODEL_PRICING } from '../src/pricing.js';
+import { estimateCost, MODEL_ALIASES, MODEL_PRICING } from '../src/pricing.js';
 
 describe('estimateCost', () => {
   it('computes text-model cost for grok-4.3', () => {
@@ -70,10 +70,16 @@ describe('estimateCost', () => {
   });
 
   it('computes image-gen cost with default n=1', () => {
-    const r = estimateCost({ model: 'grok-imagine-image-quality' });
+    const r = estimateCost({ model: 'grok-imagine-image' });
     expect(r.knownPricing).toBe(true);
     expect(r.tier).toBeUndefined();
-    expect(r.costUsd).toBeCloseTo(0.05, 6);
+    expect(r.costUsd).toBeCloseTo(0.02, 6);
+  });
+
+  it('prices the retired quality model at the 2.0 model low-quality rates', () => {
+    const r = estimateCost({ model: 'grok-imagine-image-quality', resolution: '2k' });
+    expect(r.knownPricing).toBe(true);
+    expect(r.costUsd).toBeCloseTo(0.06, 6);
   });
 
   it('computes image-gen cost for the 2.0 model', () => {
@@ -140,16 +146,16 @@ describe('estimateCost', () => {
 
   // Pairwise over model × resolution × quality × source count; n defaults to 1.
   it.each([
-    ['grok-imagine-image-quality', undefined, 'medium', 0, 0.05],
+    ['grok-imagine-image-quality', undefined, 'medium', 0, 0.04],
     ['grok-imagine-image', '2k', 'medium', 2, 0.024],
-    ['grok-imagine-image-quality', '1k', 'auto', 2, 0.07],
+    ['grok-imagine-image-quality', '1k', 'auto', 2, 0.06],
     ['grok-imagine-image-2.0', '2k', undefined, 0, 0.06],
     ['grok-imagine-image', '1k', 'low', 0, 0.02],
-    ['grok-imagine-image-quality', undefined, undefined, 2, 0.07],
+    ['grok-imagine-image-quality', undefined, undefined, 2, 0.06],
     ['grok-imagine-image-2.0', '1k', 'medium', 2, 0.08],
     ['grok-imagine-image-2.0', undefined, 'low', 2, 0.06],
     ['grok-imagine-image', undefined, 'auto', 0, 0.02],
-    ['grok-imagine-image-quality', '2k', 'low', 0, 0.07],
+    ['grok-imagine-image-quality', '2k', 'low', 0, 0.06],
     ['grok-imagine-image-2.0', '1k', 'auto', 0, 0.04],
     ['grok-imagine-image', undefined, undefined, 0, 0.02],
     ['grok-imagine-image', '1k', undefined, 2, 0.024],
@@ -214,6 +220,31 @@ describe('estimateCost', () => {
       );
     },
   );
+
+  it.each([
+    ['grok-code-fast-1', 'grok-build-0.1'],
+    ['grok-4.20', 'grok-4.20-0309-reasoning'],
+    ['grok-build-latest', 'grok-4.5'],
+    ['grok-imagine-video-1.5-preview', 'grok-imagine-video-1.5'],
+  ])('prices alias %s at the rates of %s', (alias, canonical) => {
+    const input = { inputTokens: 10_000, outputTokens: 2_000, videoSeconds: 4 };
+    const r = estimateCost({ model: alias, ...input });
+    expect(r.knownPricing).toBe(true);
+    expect(r.model).toBe(alias);
+    expect(r.costUsd).toBe(estimateCost({ model: canonical, ...input }).costUsd);
+    expect(r.notes.some((n) => n.includes(`alias of ${canonical}`))).toBe(true);
+  });
+
+  it('maps every alias to a priced model', () => {
+    for (const target of Object.values(MODEL_ALIASES)) {
+      expect(MODEL_PRICING[target]).toBeDefined();
+    }
+  });
+
+  it('does not resolve inherited object keys as models', () => {
+    const r = estimateCost({ model: 'constructor' });
+    expect(r.knownPricing).toBe(false);
+  });
 
   it('flags unknown models without throwing', () => {
     const r = estimateCost({ model: 'grok-unknown-vNext', inputTokens: 1000 });

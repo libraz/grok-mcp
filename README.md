@@ -143,7 +143,7 @@ Images may be local file paths, http(s) URLs, or data URIs. Local files are base
 ```jsonc
 {
   "prompt": "A collage of London landmarks in a stenciled street-art style",
-  "model": "grok-imagine-image-2.0",   // optional, image / image-2.0 / image-quality, default grok-imagine-image-2.0
+  "model": "grok-imagine-image-2.0",   // optional, image / image-2.0, default grok-imagine-image-2.0
   "n": 1,                               // optional, 1-10, default 1
   "aspect_ratio": "16:9",               // optional, default "auto" — the model picks
   "resolution": "2k",                   // optional, 1k / 2k, default 1k
@@ -152,7 +152,7 @@ Images may be local file paths, http(s) URLs, or data URIs. Local files are base
 }
 ```
 
-Returns xAI-hosted signed URLs — download them if you need to keep them. Source images may be local file paths, http(s) URLs, or data URIs (jpg/jpeg, png, webp) and are referred to in the prompt as `<IMAGE_0>`, `<IMAGE_1>`, … in the order passed; each source image bills at the model's per-input-image rate. When editing, the output aspect ratio follows the first source image unless `aspect_ratio` is set. `grok-imagine-image-quality` is retired on 2026-11-02; from then on xAI serves requests to it with `grok-imagine-image-2.0` at low quality.
+Returns xAI-hosted signed URLs — download them if you need to keep them. Source images may be local file paths, http(s) URLs, or data URIs (jpg/jpeg, png, webp) and are referred to in the prompt as `<IMAGE_0>`, `<IMAGE_1>`, … in the order passed; each source image bills at the model's per-input-image rate. When editing, the output aspect ratio follows the first source image unless `aspect_ratio` is set. `grok-imagine-image-quality` was retired on 2026-11-02; xAI serves requests to it with `grok-imagine-image-2.0` at low quality and bills them at that rate.
 
 ### `grok_imagine_video`
 

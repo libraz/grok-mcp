@@ -109,14 +109,15 @@ const main = async () => {
     }),
   );
 
-  banner('Step 6: grok_imagine_image — 1 image, 1:1, quality model');
+  banner('Step 6: grok_imagine_image — 1 image, 1:1, 2.0 model at medium quality');
   printResult(
     await client.callTool({
       name: 'grok_imagine_image',
       arguments: {
         prompt:
           'A minimalist flat logo: the letters G M C P in indigo, centered on a soft cream background.',
-        model: 'grok-imagine-image-quality',
+        model: 'grok-imagine-image-2.0',
+        quality: 'medium',
         n: 1,
         aspect_ratio: '1:1',
       },
