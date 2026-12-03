@@ -38,7 +38,7 @@ Claude Code・Codex CLI はすでに MCP に対応しているので、Grok を 
 | X（Twitter）検索 | ✅ | ❌ |
 | 画像 / 動画生成 | ✅ | ❌ |
 
-すでに [grok CLI](https://github.com/xai-org/grok-cli) 経由で Grok を契約していて、API トークン課金を避けたい場合は `cli` モードが便利。テキスト専用で、`grok_imagine_*`・画像入力・X 検索は `api` モードへ誘導する明確なエラーを返す。`grok_ask` は副作用のない単発の質問応答にするため、一時ディレクトリで単発プロンプトとして実行する（プロジェクトファイルを読まず、Web 検索は要求時のみ有効）。
+すでに [grok CLI](https://github.com/xai-org/grok-cli) 経由で Grok を契約していて、API トークン課金を避けたい場合は `cli` モードが便利。テキスト専用で、`grok_imagine_*`・画像入力・`search: "x"` は `api` モードへ誘導する明確なエラーを返す。CLI には X 検索ツールがないため、`search: "both"` と `search: true` は Web 検索のみで実行する。`grok_ask` は副作用のない単発の質問応答にするため、一時ディレクトリで単発プロンプトとして実行する。使えるツールは Web 検索だけで（要求時のみ有効）、ファイル操作・シェル・MCP ツールは、`grok` CLI 自身に設定された MCP サーバも含めて使えない。
 
 ## クイックスタート
 
@@ -146,7 +146,7 @@ env = { XAI_DEFAULT_MODEL = "grok-4.7" }
   "model": "grok-imagine-image-2.0",   // 任意、image / image-2.0、既定は grok-imagine-image-2.0
   "n": 1,                               // 任意、1-10、既定は 1
   "aspect_ratio": "16:9",               // 任意、既定は "auto"（モデルに委ねる）
-  "resolution": "2k",                   // 任意、1k / 2k、既定は 1k
+  "resolution": "2k",                   // 任意、1k / 1.5k / 2k、既定は 1k
   "quality": "medium",                  // 任意、low / medium / auto、grok-imagine-image-2.0 のみ対応
   "source_images": []                   // 編集時のみ（最大 5 枚）
 }
@@ -180,7 +180,7 @@ env = { XAI_DEFAULT_MODEL = "grok-4.7" }
 { "model": "grok-imagine-video-1.5", "video_seconds": 10, "resolution": "720p" }
 ```
 
-静的な価格スナップショット（2026-10-28）を使用。`cached_input_tokens` は `input_tokens` のうちキャッシュから読まれた分（安価な単価で課金される内数）なので、xAI が返す usage の値をそのまま渡せる。プロンプトが 200,000 トークン以上になるとリクエスト全体がロングコンテキスト料金に切り替わり、見積もりもその単価を適用したうえで `tier: long-context` として報告する。画像・動画の単価は `resolution`（`grok-imagine-image-2.0` は `quality` も）で決まり、未指定なら xAI の既定値で計算する。`video_seconds` を省いた動画は既定の 8 秒として見積もる。ソース画像（編集の入力や動画化する静止画）は別建ての入力画像単価で課金されるので、`source_image_count` を渡せば見積もりに含まれる。最新料金は [docs.x.ai/developers/models](https://docs.x.ai/developers/models) で確認。
+静的な価格スナップショット（2026-12-03）を使用。`cached_input_tokens` は `input_tokens` のうちキャッシュから読まれた分（安価な単価で課金される内数）なので、xAI が返す usage の値をそのまま渡せる。プロンプトが 200,000 トークン以上になるとリクエスト全体がロングコンテキスト料金に切り替わり、見積もりもその単価を適用したうえで `tier: long-context` として報告する。画像・動画の単価は `resolution`（`grok-imagine-image-2.0` は `quality` も）で決まり、未指定なら xAI の既定値で計算する。`video_seconds` を省いた動画は既定の 8 秒として見積もる。ソース画像（編集の入力や動画化する静止画）は別建ての入力画像単価で課金されるので、`source_image_count` を渡せば見積もりに含まれる。最新料金は [docs.grok.com/developers/models](https://docs.grok.com/developers/models) で確認。
 
 ## ライセンス
 

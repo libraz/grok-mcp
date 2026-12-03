@@ -38,7 +38,7 @@ Claude Code and Codex CLI already speak MCP, so wrapping Grok as an MCP server l
 | X (Twitter) search | ✅ | ❌ |
 | Image / video generation | ✅ | ❌ |
 
-Use `cli` mode if you already have a Grok subscription via the [grok CLI](https://github.com/xai-org/grok-cli) and would rather not pay per API token. It is text-only: `grok_imagine_*`, image input and X search return a clear error pointing back to `api` mode. The CLI runs each `grok_ask` as a single-turn prompt in a temp directory (no project files, web search off unless requested) to keep it a side-effect-free question/answer call.
+Use `cli` mode if you already have a Grok subscription via the [grok CLI](https://github.com/xai-org/grok-cli) and would rather not pay per API token. It is text-only: `grok_imagine_*`, image input and `search: "x"` return a clear error pointing back to `api` mode. The CLI has no X search tool, so `search: "both"` and `search: true` run with web search only. The CLI runs each `grok_ask` as a single-turn prompt in a temp directory to keep it a side-effect-free question/answer call: web search is the only tool it may use (off unless requested), and file, shell and MCP tools, including any MCP servers configured for the `grok` CLI itself, are unavailable.
 
 ## Quick start
 
@@ -146,7 +146,7 @@ Images may be local file paths, http(s) URLs, or data URIs. Local files are base
   "model": "grok-imagine-image-2.0",   // optional, image / image-2.0, default grok-imagine-image-2.0
   "n": 1,                               // optional, 1-10, default 1
   "aspect_ratio": "16:9",               // optional, default "auto" — the model picks
-  "resolution": "2k",                   // optional, 1k / 2k, default 1k
+  "resolution": "2k",                   // optional, 1k / 1.5k / 2k, default 1k
   "quality": "medium",                  // optional, low / medium / auto, grok-imagine-image-2.0 only
   "source_images": []                   // only when editing (max 5)
 }
@@ -180,7 +180,7 @@ Polls every 5 seconds within `XAI_TIMEOUT_MS`. On timeout returns `pending` — 
 { "model": "grok-imagine-video-1.5", "video_seconds": 10, "resolution": "720p" }
 ```
 
-Uses a static pricing snapshot (2026-10-28). `cached_input_tokens` is the cheaper cached portion *of* `input_tokens`, so xAI's reported usage figures can be passed straight through. A prompt of 200,000 tokens or more moves the whole request to the model's long-context rates, which the estimate applies and reports as `tier: long-context`. Image and video rates depend on `resolution` (and `quality` for `grok-imagine-image-2.0`), defaulting to what xAI renders when unset; a video without `video_seconds` is priced at the default 8 seconds. Source images (an edit's inputs or an image-to-video still) bill at a separate per-input-image rate, so pass `source_image_count` to have them priced in. Verify current rates at [docs.x.ai/developers/models](https://docs.x.ai/developers/models).
+Uses a static pricing snapshot (2026-12-03). `cached_input_tokens` is the cheaper cached portion *of* `input_tokens`, so xAI's reported usage figures can be passed straight through. A prompt of 200,000 tokens or more moves the whole request to the model's long-context rates, which the estimate applies and reports as `tier: long-context`. Image and video rates depend on `resolution` (and `quality` for `grok-imagine-image-2.0`), defaulting to what xAI renders when unset; a video without `video_seconds` is priced at the default 8 seconds. Source images (an edit's inputs or an image-to-video still) bill at a separate per-input-image rate, so pass `source_image_count` to have them priced in. Verify current rates at [docs.grok.com/developers/models](https://docs.grok.com/developers/models).
 
 ## License
 
