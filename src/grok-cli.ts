@@ -10,6 +10,18 @@ const execFileAsync = promisify(execFile);
 /** Generous cap for the CLI's JSON payload; the default 1 MiB can truncate long answers. */
 const CLI_MAX_BUFFER = 16 * 1024 * 1024;
 
+/**
+ * Flags that keep a `grok_ask` call a plain question/answer. `--tools` limits the built-in
+ * tools to web search (removed again by `--disable-web-search`), dropping file, shell and
+ * subagent tools. It does not reach MCP servers the CLI loads from user config, which can
+ * include this server, so the MCP meta-tools are removed and every MCP call is denied.
+ */
+const ASK_ISOLATION_ARGS = [
+  '--tools=web_search',
+  '--disallowed-tools=search_tool,use_tool',
+  '--deny=mcp__*',
+];
+
 /** Shape of `grok --single --output-format json` stdout. Only `text` is required by us. */
 type GrokCliJson = {
   text?: unknown;
@@ -93,9 +105,10 @@ const unsupported = (feature: string): never => {
  *
  * Authentication is handled by the CLI itself (`grok login`), so no API key is
  * required. The CLI is an agentic tool that, by default, picks up project
- * instructions and can run filesystem tools in its working directory; to keep
- * `grok_ask` a side-effect-free question/answer call, the subprocess runs in the
- * OS temp directory and web search is disabled unless the caller opts in.
+ * instructions, runs filesystem and shell tools and calls the user's MCP servers;
+ * to keep `grok_ask` a side-effect-free question/answer call, the subprocess runs
+ * in the OS temp directory with only web search available (see
+ * {@link ASK_ISOLATION_ARGS}), and web search is off unless the caller opts in.
  *
  * Only text generation and model listing are supported. Image / video generation
  * and X (Twitter) search are API-only and throw a clear error here.
@@ -142,7 +155,7 @@ export const createGrokCliClient = (config: Config): GrokClient => {
     // Option values are passed in `--flag=value` form: the CLI rejects a separate
     // value that starts with "-", which would otherwise break every prompt
     // beginning with a hyphen.
-    const args = [`--single=${input.prompt}`, '--output-format', 'json'];
+    const args = [`--single=${input.prompt}`, '--output-format', 'json', ...ASK_ISOLATION_ARGS];
     if (model) {
       args.push(`--model=${model}`);
     }

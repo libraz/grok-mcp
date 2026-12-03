@@ -72,6 +72,24 @@ describe('grok-cli ask', () => {
     expect(args).not.toContain('--disable-web-search');
   });
 
+  it.each([undefined, 'web', 'both', true] as const)(
+    'limits tools to web search and denies MCP tools with search=%s',
+    async (search) => {
+      execFileMock.mockResolvedValue(ok(JSON.stringify({ text: 'ok' })));
+      const client = createGrokCliClient(config);
+
+      await client.ask({ prompt: 'p', ...(search !== undefined && { search }) });
+
+      expect(argsOf()).toEqual(
+        expect.arrayContaining([
+          '--tools=web_search',
+          '--disallowed-tools=search_tool,use_tool',
+          '--deny=mcp__*',
+        ]),
+      );
+    },
+  );
+
   it('keeps a hyphen-leading prompt as the value of --single', async () => {
     execFileMock.mockResolvedValue(ok(JSON.stringify({ text: 'ok' })));
     const client = createGrokCliClient(config);
