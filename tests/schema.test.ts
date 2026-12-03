@@ -70,6 +70,7 @@ describe('grok_imagine_image schema', () => {
 
   it('accepts known resolutions only', () => {
     expect(imageObj.parse({ prompt: 'x', resolution: '2k' }).resolution).toBe('2k');
+    expect(imageObj.parse({ prompt: 'x', resolution: '1.5k' }).resolution).toBe('1.5k');
     expect(() => imageObj.parse({ prompt: 'x', resolution: '4k' })).toThrow();
   });
 

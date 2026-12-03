@@ -1,5 +1,5 @@
 /**
- * Static pricing table derived from xAI's public docs (https://docs.x.ai/developers/models).
+ * Static pricing table derived from xAI's public docs (https://docs.grok.com/developers/models).
  * Values are USD. Keep in sync with the docs page; treat as best-effort and surface a notice
  * in the response so callers can verify current pricing themselves.
  */
@@ -23,7 +23,7 @@ export type TokenPricing = TokenRates & {
 };
 
 /** Output resolutions an image-generation model can be asked for. */
-export const IMAGE_RESOLUTIONS = ['1k', '2k'] as const;
+export const IMAGE_RESOLUTIONS = ['1k', '1.5k', '2k'] as const;
 export type ImageResolution = (typeof IMAGE_RESOLUTIONS)[number];
 
 /** Output resolutions a video-generation model can be asked for. */
@@ -64,7 +64,7 @@ export type ModelPricing =
   | ({ kind: 'video-gen' } & VideoGenPricing);
 
 /** ISO date on which the embedded pricing table was last reconciled with xAI docs. */
-export const PRICING_LAST_VERIFIED = '2026-11-09';
+export const PRICING_LAST_VERIFIED = '2026-12-03';
 
 /**
  * Prompt size, in tokens, at which xAI switches a request to long-context rates.
@@ -114,23 +114,22 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
   'grok-4.20-0309-reasoning': textPricing(1_000_000, 1.25, 2.5, 0.2, 2.5, 5.0, 0.4),
   'grok-4.20-0309-non-reasoning': textPricing(1_000_000, 1.25, 2.5, 0.2, 2.5, 5.0, 0.4),
   'grok-4.20-multi-agent-0309': textPricing(1_000_000, 1.25, 2.5, 0.2, 2.5, 5.0, 0.4),
-  'grok-build-0.1': textPricing(256_000, 1.0, 2.0, 0.2, 2.0, 4.0, 0.4),
   'grok-imagine-image': {
     kind: 'image-gen',
     perInputImage: 0.002,
-    perImage: { '1k': 0.02, '2k': 0.02 },
+    perImage: { '1k': 0.02, '1.5k': 0.02, '2k': 0.02 },
   },
   'grok-imagine-image-2.0': {
     kind: 'image-gen',
     perInputImage: 0.01,
-    perImage: { '1k': 0.04, '2k': 0.06 },
-    perImageMedium: { '1k': 0.06, '2k': 0.08 },
+    perImage: { '1k': 0.04, '1.5k': 0.05, '2k': 0.06 },
+    perImageMedium: { '1k': 0.06, '1.5k': 0.07, '2k': 0.08 },
   },
   // Retired: xAI serves it with grok-imagine-image-2.0 at low quality, whatever was asked.
   'grok-imagine-image-quality': {
     kind: 'image-gen',
     perInputImage: 0.01,
-    perImage: { '1k': 0.04, '2k': 0.06 },
+    perImage: { '1k': 0.04, '1.5k': 0.05, '2k': 0.06 },
   },
   'grok-imagine-video': {
     kind: 'video-gen',
@@ -188,9 +187,6 @@ export const MODEL_ALIASES: Record<string, string> = {
   'grok-4.20-multi-agent-beta-0309': 'grok-4.20-multi-agent-0309',
   'grok-4.20-multi-agent-experimental-beta-0304': 'grok-4.20-multi-agent-0309',
   'grok-4.20-multi-agent-experimental-beta-latest': 'grok-4.20-multi-agent-0309',
-  'grok-code-fast': 'grok-build-0.1',
-  'grok-code-fast-1': 'grok-build-0.1',
-  'grok-code-fast-1-0825': 'grok-build-0.1',
   'grok-imagine-image-2026-03-02': 'grok-imagine-image',
   'grok-imagine-video-1.5-preview': 'grok-imagine-video-1.5',
   'grok-imagine-video-1.5-2026-05-30': 'grok-imagine-video-1.5',
@@ -219,7 +215,7 @@ export type EstimateInput = {
   sourceImageCount?: number;
   /** Video length in seconds, for video-generation models. Defaults to xAI's 8 seconds. */
   videoSeconds?: number;
-  /** Output resolution, for image (`1k`/`2k`) and video (`480p`/`720p`/`1080p`) models. */
+  /** Output resolution, for image (`1k`/`1.5k`/`2k`) and video (`480p`/`720p`/`1080p`) models. */
   resolution?: ImageResolution | VideoResolution;
   /** Rendering quality, for image models that take it. `auto` is low unless editing. */
   quality?: ImageQuality;
@@ -260,13 +256,13 @@ const round = (n: number, digits = 6): number => {
  *
  * Always succeeds: unknown models return `knownPricing: false` with a `costUsd` of 0
  * and a note pointing to `grok_list_models`. The result includes a "verify pricing at
- * docs.x.ai" note in every case — the table is a snapshot and may drift.
+ * docs.grok.com" note in every case — the table is a snapshot and may drift.
  */
 export const estimateCost = (input: EstimateInput): EstimateResult => {
   const canonical = ownEntry(MODEL_ALIASES, input.model) ?? input.model;
   const pricing = ownEntry(MODEL_PRICING, canonical);
   const notes: string[] = [
-    `Pricing snapshot last verified ${PRICING_LAST_VERIFIED}. Verify current rates at https://docs.x.ai/developers/models before relying on this estimate.`,
+    `Pricing snapshot last verified ${PRICING_LAST_VERIFIED}. Verify current rates at https://docs.grok.com/developers/models before relying on this estimate.`,
   ];
   if (pricing && canonical !== input.model) {
     notes.push(`${input.model} is an alias of ${canonical}; priced at its rates.`);

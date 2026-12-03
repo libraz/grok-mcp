@@ -102,7 +102,7 @@ export const grokGenerateImageInputSchema = {
   resolution: z
     .enum(IMAGE_RESOLUTIONS)
     .optional()
-    .describe('Output resolution of the generated image. Defaults to 1k.'),
+    .describe('Output resolution of the generated image: 1k, 1.5k or 2k. Defaults to 1k.'),
   quality: z
     .enum(IMAGE_QUALITIES)
     .optional()
@@ -268,7 +268,7 @@ export const grokEstimateCostInputSchema = {
     .enum([...IMAGE_RESOLUTIONS, ...VIDEO_RESOLUTIONS])
     .optional()
     .describe(
-      'Output resolution: 1k / 2k for image models (default 1k), 480p / 720p / 1080p for ' +
+      'Output resolution: 1k / 1.5k / 2k for image models (default 1k), 480p / 720p / 1080p for ' +
         'video models (default 480p). Rates rise with resolution.',
     ),
   quality: z

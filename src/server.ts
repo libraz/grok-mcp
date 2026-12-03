@@ -144,7 +144,7 @@ export const createServer = (config: Config): McpServer => {
       title: 'Estimate Grok API cost',
       description:
         'Estimate USD cost for a Grok API call given a model ID and token/image/video counts. ' +
-        'Uses a static pricing table snapshot; verify rates at https://docs.x.ai/developers/models.',
+        'Uses a static pricing table snapshot; verify rates at https://docs.grok.com/developers/models.',
       inputSchema: grokEstimateCostInputSchema,
     },
     async (args) =>

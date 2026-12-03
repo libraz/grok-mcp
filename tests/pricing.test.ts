@@ -167,6 +167,10 @@ describe('estimateCost', () => {
     ['grok-imagine-image', '720p', 'medium', 0, 0],
     ['grok-imagine-image', '720p', 'auto', 0, 0],
     ['grok-imagine-image', '720p', undefined, 2, 0.004],
+    ['grok-imagine-image-2.0', '1.5k', undefined, 0, 0.05],
+    ['grok-imagine-image-quality', '1.5k', 'medium', 0, 0.05],
+    ['grok-imagine-image-2.0', '1.5k', 'auto', 2, 0.09],
+    ['grok-imagine-image', '1.5k', 'low', 2, 0.024],
   ] as const)(
     'prices %s at resolution=%s quality=%s with %i sources as $%d',
     (model, resolution, quality, sources, cost) => {
@@ -222,7 +226,6 @@ describe('estimateCost', () => {
   );
 
   it.each([
-    ['grok-code-fast-1', 'grok-build-0.1'],
     ['grok-4.20', 'grok-4.20-0309-reasoning'],
     ['grok-build-latest', 'grok-4.5'],
     ['grok-imagine-video-1.5-preview', 'grok-imagine-video-1.5'],
@@ -244,6 +247,10 @@ describe('estimateCost', () => {
   it('does not resolve inherited object keys as models', () => {
     const r = estimateCost({ model: 'constructor' });
     expect(r.knownPricing).toBe(false);
+  });
+
+  it.each(['grok-build-0.1', 'grok-code-fast-1'])('treats retired model %s as unknown', (model) => {
+    expect(estimateCost({ model, inputTokens: 1000 }).knownPricing).toBe(false);
   });
 
   it('flags unknown models without throwing', () => {
